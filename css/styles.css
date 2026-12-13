@@ -160,6 +160,7 @@ section{padding:110px 0}
    when browsing in pt-PT / en)
    ============================================================ */
 .lang-hidden{display:none !important}
+body:not(.lang-intl) .intl-only{display:none !important}
 body.lang-intl .services-grid{grid-template-columns:repeat(2,1fr);max-width:760px;margin-left:auto;margin-right:auto}
 body.lang-intl .portfolio-grid{grid-template-columns:repeat(2,1fr);max-width:780px;margin-left:auto;margin-right:auto}
 @media (max-width:900px){
