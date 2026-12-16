@@ -833,6 +833,15 @@ body.lang-intl .portfolio-grid{grid-template-columns:repeat(2,1fr);max-width:780
 .plan-features li i{color:var(--green);font-size:12px;flex-shrink:0;margin-top:3px}
 .plan-btn{width:100%;justify-content:center}
 .plans-note{text-align:center;color:var(--gray-1);font-size:13px;font-style:italic;margin-top:24px}
+.plans-hours{
+  max-width:760px;margin:32px auto 0;padding:24px 28px;
+  border:1px solid var(--border);border-radius:var(--r);background:var(--cyan-d)
+}
+.plans-hours h4{font-size:15px;color:var(--white);margin-bottom:14px;text-align:center}
+.plans-hours ul{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.plans-hours li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--gray-1);line-height:1.6}
+.plans-hours li i{color:var(--cyan);font-size:12px;flex-shrink:0;margin-top:4px}
+@media (max-width:768px){.plans-hours ul{grid-template-columns:1fr}}
 .plans-extra{
   display:grid;grid-template-columns:1.3fr 1fr;gap:40px;
   margin-top:56px;padding-top:40px;border-top:1px solid var(--border)
