@@ -36,6 +36,12 @@ function t(key, fallback) {
     localStorage.setItem('primetiti_cookies', 'yes');
     banner.classList.remove('visible');
     setTimeout(() => banner.classList.add('hidden'), 500);
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        ad_storage: 'granted', ad_user_data: 'granted',
+        ad_personalization: 'granted', analytics_storage: 'granted'
+      });
+    }
     loadAnalytics();
   });
 
@@ -48,8 +54,8 @@ function t(key, fallback) {
 
 function loadAnalytics() {
   // ── Google Analytics 4 ──────────────────────────────────
-  // Substitua 'G-XXXXXXXXXX' pelo seu Measurement ID
-  // Obtido em: analytics.google.com → Admin → Data Streams
+  // O GA4 (G-61905KJ0HR) já é carregado no <head> com o modo de consentimento.
+  // Deixe este ID como 'G-XXXXXXXXXX' para não carregar a tag duas vezes.
   const GA_ID = 'G-XXXXXXXXXX';
   if (GA_ID !== 'G-XXXXXXXXXX') {
     const s = document.createElement('script');
@@ -149,6 +155,7 @@ function loadAnalytics() {
     } catch (_) {
       // fallback: open WhatsApp
       const txt = encodeURIComponent('Olá! Sou ' + nome + ', tenho interesse em: ' + servico + '. ' + mensagem);
+      if (window.primetiConversaoWhatsApp) window.primetiConversaoWhatsApp('orcamento_rapido');
       window.open('https://wa.me/5531990656645?text=' + txt, '_blank');
       showQQStatus('success', t('js.qqRedirect', '✓ Redirecionando para o WhatsApp…'));
     } finally {

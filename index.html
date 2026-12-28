@@ -4,6 +4,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- Google tag (gtag.js) — Google Analytics 4. Consentimento (LGPD): começa negado
+       e só vira "granted" depois que o visitante clica em "Aceitar todos". -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    (function () {
+      var ok = false;
+      try { ok = localStorage.getItem('primetiti_cookies') === 'yes'; } catch (e) {}
+      var v = ok ? 'granted' : 'denied';
+      gtag('consent', 'default', {
+        ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v
+      });
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-61905KJ0HR"></script>
+  <script>
+    gtag('js', new Date());
+    gtag('config', 'G-61905KJ0HR');
+
+    // Evento "clique_whatsapp": links wa.me e formulários que abrem o WhatsApp.
+    // No GA4, marque como evento-chave para usar como conversão (e importar no Google Ads depois).
+    window.primetiConversaoWhatsApp = function (origem) {
+      gtag('event', 'clique_whatsapp', { origem: origem || 'link', pagina: location.pathname });
+    };
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (/^https?:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//i.test(href)) {
+        window.primetiConversaoWhatsApp('link');
+      }
+    }, true);
+  </script>
+
   <!-- SEO -->
   <title>RM PrimeTI Tecnologia | Manutenção de Computadores e Notebooks · Consultoria em TI · Sistemas</title>
   <meta name="description" content="RM PrimeTI Tecnologia: Manutenção de Computadores e Notebooks com garantia, Consultoria em TI e Desenvolvimento de Sites e Sistemas em BH e região. CNPJ: 62.938.903/0001-75.">

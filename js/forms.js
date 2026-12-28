@@ -195,6 +195,7 @@
           `Serviço: ${data.servico || 'Não informado'}\n` +
           `${data.mensagem || ''}`
         );
+        if (window.primetiConversaoWhatsApp) window.primetiConversaoWhatsApp('formulario_contato');
         window.open(`https://wa.me/5531990656645?text=${msg}`, '_blank');
       });
     });
