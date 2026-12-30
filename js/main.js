@@ -4,18 +4,98 @@ function t(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 /* ============================================================
-   PRELOADER
+   CENA DO HERÓI — a hora controla o céu, o sol e as janelas
    ============================================================ */
-(function initPreloader() {
-  const pl = document.getElementById('preloader');
-  if (!pl) return;
-  const hide = () => pl.classList.add('out');
-  if (document.readyState === 'complete') {
-    setTimeout(hide, 1200);
-  } else {
-    window.addEventListener('load', () => setTimeout(hide, 1200));
+(function initHeroScene() {
+  const scene = document.getElementById('heroScene');
+  if (!scene) return;
+  const input = document.getElementById('sceneHour');
+  const clock = document.getElementById('sceneClock');
+  const msg   = document.getElementById('sceneMsg');
+  const sky   = scene.querySelector('.sky');
+  const sun   = scene.querySelector('.sun');
+  const far   = scene.querySelector('.far');
+  const tech  = scene.querySelector('.tech');
+  const wins  = [...scene.querySelectorAll('.win[data-off]')].map(el => ({ el, off: Number(el.dataset.off) }));
+
+  const START = 16, END = 20, DURATION = 7000;
+  const SKY = [[15, [168,214,222]], [17, [250,205,160]], [18.3, [240,132,96]], [20, [70,58,104]], [22, [34,34,72]]];
+  const FAR = [[15, [120,172,180]], [18.3, [176,92,84]], [20, [44,42,82]], [22, [22,26,56]]];
+
+  let hour = END, frame = 0, lastMsg = '';
+
+  function ramp(stops) {
+    let i = 0;
+    while (i < stops.length - 2 && hour > stops[i + 1][0]) i++;
+    const [h0, a] = stops[i], [h1, b] = stops[i + 1];
+    const k = Math.min(1, Math.max(0, (hour - h0) / (h1 - h0)));
+    return 'rgb(' + a.map((v, n) => Math.round(v + (b[n] - v) * k)).join(',') + ')';
   }
+
+  function message() {
+    if (hour < 17)   return t('scene.day',   'Sua equipe está trabalhando. O chamado pode ser aberto a qualquer hora.');
+    if (hour < 18)   return t('scene.late',  'Chamados abertos até as 17h têm retorno até as 20h.');
+    if (hour < 18.5) return t('scene.dusk',  'O escritório esvazia e o atendimento remoto começa.');
+    return t('scene.night', 'Atendimento remoto até as 22h e visitas com hora marcada.');
+  }
+
+  function render(h) {
+    hour = h;
+    const mins = Math.floor(h * 4 + .001) * 15;
+    const sep  = document.documentElement.lang === 'en' ? ':' : 'h';
+    const text = Math.floor(mins / 60) + sep + String(mins % 60).padStart(2, '0');
+    sky.style.fill = ramp(SKY);
+    far.style.fill = ramp(FAR);
+    sun.style.transform = `translateY(${Math.round((h - 15) * 110)}px)`;
+    wins.forEach(w => w.el.classList.toggle('off', h >= w.off));
+    tech.classList.toggle('on', h >= 18);
+    clock.textContent = text;
+    input.value = h;
+    input.setAttribute('aria-valuetext', text);
+    const next = message();
+    if (next !== lastMsg) { msg.textContent = next; lastMsg = next; }
+  }
+
+  function stop() { cancelAnimationFrame(frame); frame = 0; }
+
+  function play() {
+    let t0;
+    const step = now => {
+      t0 = t0 ?? now;
+      const k = Math.min(1, (now - t0) / DURATION);
+      render(START + (END - START) * k);
+      frame = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    render(START);
+    frame = requestAnimationFrame(step);
+  }
+
+  input.addEventListener('input', () => { stop(); render(Number(input.value)); });
+  document.addEventListener('primetitec:langchange', () => render(hour));
+  reduceMotion.addEventListener('change', () => { if (reduceMotion.matches && frame) { stop(); render(END); } });
+
+  if (reduceMotion.matches) render(END); else play();
+})();
+
+/* ============================================================
+   LUZES — telas do portfólio, horários e prédios do rodapé
+   acendem quando entram na tela. Sem JS ou com movimento
+   reduzido, tudo já aparece aceso.
+   ============================================================ */
+(function initLights() {
+  const groups = document.querySelectorAll('.work-grid li, .hours-chart, .skyline');
+  if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove('unlit');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: .3 });
+  groups.forEach(el => { el.classList.add('unlit'); io.observe(el); });
 })();
 
 /* ============================================================
@@ -91,7 +171,7 @@ function loadAnalytics() {
     btn.classList.toggle('visible', window.scrollY > 450);
   }, { passive: true });
   btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   });
 })();
 
@@ -177,77 +257,6 @@ function loadAnalytics() {
 })();
 
 /* ============================================================
-   PARTICLE CANVAS
-   ============================================================ */
-(function initParticles() {
-  const canvas = document.getElementById('particleCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  let W, H, particles = [];
-  const COUNT = 75;
-  const MAX_DIST = 130;
-
-  function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    build();
-  }
-
-  function build() {
-    particles = Array.from({ length: COUNT }, () => ({
-      x:  Math.random() * W,
-      y:  Math.random() * H,
-      vx: (Math.random() - .5) * .45,
-      vy: (Math.random() - .5) * .45,
-      r:  Math.random() * 1.8 + .6,
-      op: Math.random() * .45 + .1,
-      hue: Math.random() > .5 ? '#00d4ff' : '#7b2fff'
-    }));
-  }
-
-  function tick() {
-    ctx.clearRect(0, 0, W, H);
-
-    for (let i = 0; i < COUNT; i++) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.hue;
-      ctx.globalAlpha = p.op;
-      ctx.fill();
-    }
-
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < COUNT; i++) {
-      for (let j = i + 1; j < COUNT; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const d  = Math.sqrt(dx * dx + dy * dy);
-        if (d < MAX_DIST) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(0,212,255,${(1 - d / MAX_DIST) * .22})`;
-          ctx.lineWidth = .6;
-          ctx.stroke();
-        }
-      }
-    }
-
-    requestAnimationFrame(tick);
-  }
-
-  resize();
-  tick();
-  window.addEventListener('resize', resize);
-})();
-
-/* ============================================================
    NAVBAR — scroll & active link
    ============================================================ */
 (function initNavbar() {
@@ -286,6 +295,10 @@ function loadAnalytics() {
     }
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { toggle.click(); toggle.focus(); }
+  });
+
   links.forEach(l => l.addEventListener('click', () => {
     menu.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
@@ -296,26 +309,6 @@ function loadAnalytics() {
 })();
 
 /* ============================================================
-   SCROLL REVEAL
-   ============================================================ */
-(function initReveal() {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('visible');
-      io.unobserve(entry.target);
-    });
-  }, { threshold: .12 });
-
-  document.querySelectorAll(
-    '.reveal, .service-card, .product-card, .contact-card, .cta-banner, .hero-badges'
-  ).forEach(el => {
-    el.classList.add('reveal');
-    io.observe(el);
-  });
-})();
-
-/* ============================================================
    SMOOTH SCROLL (anchor links)
    ============================================================ */
 document.querySelectorAll('a[href^="#"]').forEach(a => {
@@ -323,7 +316,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     const target = document.querySelector(this.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   });
 });
 
@@ -332,63 +325,3 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
    ============================================================ */
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-/* ============================================================
-   SERVICE CARD SUBTLE MOUSE PARALLAX
-   ============================================================ */
-document.querySelectorAll('.service-card').forEach(card => {
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width  - .5) * 10;
-    const y = ((e.clientY - rect.top)  / rect.height - .5) * 10;
-    card.style.transform = `translateY(-10px) rotateY(${x * .3}deg) rotateX(${-y * .3}deg)`;
-  });
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = '';
-  });
-});
-
-/* ============================================================
-   PRODUCT CARD MOUSE GLOW FOLLOW
-   ============================================================ */
-document.querySelectorAll('.product-card').forEach(card => {
-  const glow = card.querySelector('.product-glow');
-  if (!glow) return;
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    glow.style.left = (x - 80) + 'px';
-    glow.style.top  = (y - 80) + 'px';
-    glow.style.right = 'auto';
-  });
-  card.addEventListener('mouseleave', () => {
-    glow.style.left = '';
-    glow.style.top  = '';
-    glow.style.right = '-60px';
-  });
-});
-
-/* ============================================================
-   TILE STAGGER ANIMATION
-   ============================================================ */
-(function animateTiles() {
-  const tileObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.querySelectorAll('.tile').forEach((tile, i) => {
-        tile.style.opacity = '0';
-        tile.style.transform = 'scale(.8)';
-        setTimeout(() => {
-          tile.style.transition = 'opacity .5s ease, transform .5s ease';
-          tile.style.opacity = '1';
-          tile.style.transform = 'scale(1)';
-        }, i * 80);
-      });
-      tileObserver.unobserve(entry.target);
-    });
-  }, { threshold: .2 });
-
-  const techTiles = document.querySelector('.tech-tiles');
-  if (techTiles) tileObserver.observe(techTiles);
-})();

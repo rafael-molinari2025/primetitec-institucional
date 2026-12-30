@@ -24,7 +24,7 @@ Git commands in this environment may fail with `detected dubious ownership in re
 
 ## Pages
 
-- `index.html` — the main landing page (hero, services, plans, business systems, portfolio, products, reviews, about, FAQ, quick-quote form, contact form, footer).
+- `index.html` — the main landing page (hero, services, plans, business systems, portfolio, reviews, about, FAQ, quick-quote form, contact form, footer).
 - `politica-de-privacidade.html` — LGPD privacy policy page. Shares the same navbar/footer/cookie-banner/lang-switcher markup pattern as `index.html`; keep them in sync when editing shared components (navbar links, footer, lang switcher).
 
 Both pages set `<body data-page="index">` / `<body data-page="privacy">` — `js/i18n.js` uses this attribute to pick the right `<title>`/meta-description translation per page.
@@ -36,7 +36,7 @@ Plain scripts, no modules/bundler — load order in the HTML matters:
 1. **`config.js`** — Supabase URL/anon key and EmailJS IDs (placeholders `SUA_*` until configured). The anon key is intentionally public; access is restricted via Supabase Row Level Security, not secrecy.
 2. **`i18n.js`** — the language engine (see below). Must load before `forms.js`/`main.js` since both call `window.i18n.t()`.
 3. **`forms.js`** — Supabase-backed lead form, quick-quote form status is actually handled in `main.js`; `forms.js` owns the main contact form (`#leadForm`), the newsletter form (`#newsletterForm`, with an EmailJS confirmation email), and page-view tracking. If Supabase isn't configured (`config.js` still has placeholder values), it falls back to opening a pre-filled WhatsApp link instead of submitting.
-4. **`main.js`** — everything else: preloader, cookie-consent banner (gates loading GA4/Microsoft Clarity — both are placeholder IDs until filled in), particle canvas background, navbar scroll/active-link/mobile-toggle behavior, scroll-reveal animations, FAQ accordion, the quick-quote form (`#quickQuoteForm`), back-to-top button, and misc hover/parallax effects.
+4. **`main.js`** — everything else: cookie-consent banner (gates loading GA4/Microsoft Clarity — both are placeholder IDs until filled in), navbar scroll/active-link/mobile-toggle behavior, the hero scene (`initHeroScene`: building whose windows go dark as the clock goes from 16h to 20h, also driven by the range input), lights that switch on when a section enters the screen (`initLights`, `.unlit`), FAQ accordion, the quick-quote form (`#quickQuoteForm`) and back-to-top button.
 
 Both `forms.js` and `main.js` define a local `t(key, fallback)` helper that delegates to `window.i18n.t()` for translating dynamically-generated status messages (form success/error text, button loading states).
 
@@ -46,7 +46,7 @@ Supports **pt-BR** (default), **pt-PT**, and **en**, switched via a flag+code dr
 
 - The HTML is always authored/shipped in **pt-BR**. Translatable elements carry `data-i18n="key"` (innerHTML), `data-i18n-aria-label`, `data-i18n-placeholder`, or `data-i18n-title` attributes.
 - On first run, the engine captures each tagged element's original pt-BR content into `data-i18n-orig*` attributes before applying any translation — this is what lets it restore pt-BR without re-fetching the page.
-- Translation strings live in the `T['pt-PT']` and `T['en']` objects inside `i18n.js` (no pt-BR object needed — pt-BR always falls back to the captured original). Values may contain inline HTML (e.g. `<span class="gradient-text">`) since they're set via `innerHTML`.
+- Translation strings live in the `T['pt-PT']` and `T['en']` objects inside `i18n.js` (no pt-BR object needed — pt-BR always falls back to the captured original). Values may contain inline HTML (e.g. `<strong>`) since they're set via `innerHTML`.
 - `META.index` / `META.privacy` hold per-page, per-language `<title>` and meta-description strings, matched via `<body data-page>`.
 - Choice persists in `localStorage` under `primetitec_lang` and dispatches a `primetitec:langchange` CustomEvent on change.
 - `window.i18n.t(key, fallback)` is the public API for JS-generated strings (form status messages, etc.); `window.i18n.getLang()` / `setLang()` are also exposed.
@@ -54,7 +54,7 @@ Supports **pt-BR** (default), **pt-PT**, and **en**, switched via a flag+code dr
 
 ## Styling (`css/styles.css`)
 
-Single stylesheet, no preprocessor. Design tokens (colors, gradients, fonts, radii, easing) are defined as CSS custom properties on `:root` at the top of the file — reuse these instead of hardcoding values. Mobile breakpoint is `max-width: 768px` (nav becomes a slide-in off-canvas menu; `.nav-toggle` hamburger appears).
+Single stylesheet, no preprocessor. Design tokens (colors, fonts, radii, easing) are defined as CSS custom properties on `:root` at the top of the file — reuse these instead of hardcoding values. Used by both pages. Breakpoints are 1100, 900, 640 and 360px; at `max-width: 1100px` the nav becomes an off-canvas menu and the `.nav-toggle` hamburger appears.
 
 ## Backend (Supabase)
 
@@ -69,4 +69,4 @@ Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`) with desc
 - **Supabase JS** (UMD build via CDN) — leads, newsletter signups, page-view tracking.
 - **EmailJS** (via CDN) — sends the newsletter confirmation email; template source is `emailjs_template.html`.
 - **Google Analytics 4** and **Microsoft Clarity** — only loaded after cookie consent is accepted (`loadAnalytics()` in `main.js`); both use placeholder IDs (`G-XXXXXXXXXX` / `XXXXXXXXXX`) until configured.
-- Google Fonts (Orbitron, Inter) and Font Awesome — loaded via CDN `<link>` tags in each page's `<head>`.
+- Google Fonts (Gabarito, Figtree) and Font Awesome — loaded via CDN `<link>` tags in each page's `<head>`.
