@@ -68,15 +68,8 @@ CREATE POLICY "anon_insert_page_views"
 -- Projetos novos do Supabase podem não dar esta permissão por padrão
 GRANT INSERT ON leads, newsletter, page_views TO anon;
 
--- Usuários autenticados (admin): acesso total
-CREATE POLICY "auth_all_leads"
-  ON leads FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-CREATE POLICY "auth_all_newsletter"
-  ON newsletter FOR ALL TO authenticated USING (true) WITH CHECK (true);
-
-CREATE POLICY "auth_all_page_views"
-  ON page_views FOR ALL TO authenticated USING (true) WITH CHECK (true);
+-- Usuários autenticados: nenhum acesso por padrão, porque qualquer pessoa pode
+-- criar conta pela API. Quem lê os contatos é liberado em supabase/painel.sql.
 
 -- ============================================================
 -- ÍNDICES
