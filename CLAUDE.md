@@ -62,6 +62,8 @@ Single stylesheet, no preprocessor. Design tokens (colors, fonts, radii, easing)
 
 `supabase/schema.sql` is the source of truth for the database — idempotent, safe to re-run in the Supabase SQL editor. Tables: `leads`, `newsletter`, `page_views`, all with RLS enabled (`anon` role can only `INSERT`; `authenticated` has no access unless listed in `privado.painel_acesso`, see `supabase/painel.sql`). Includes convenience views `v_leads_novos`, `v_visitas_por_dia`, `v_newsletter_ativos`, created with `security_invoker = true` and no `anon` access; keep both on any new view, otherwise it bypasses RLS and exposes leads to visitors. When changing form fields in the HTML/JS, keep the columns here in sync.
 
+Every insert into `leads` fires `avisar_novo_lead()`, which emails the lead to comercial@primetitec.com.br through Resend (`pg_net`). The API key lives only in Supabase Vault as `resend_api_key`. The function must never raise, or the lead would not be saved. New `leads` columns must be added to the email body there too.
+
 ## Conventions
 
 Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`) with descriptions in Portuguese (see `git log`).
