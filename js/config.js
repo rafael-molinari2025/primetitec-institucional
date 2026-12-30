@@ -3,11 +3,11 @@
  *
  * COMO CONFIGURAR:
  * 1. Acesse https://supabase.com e crie um projeto gratuito
- * 2. Em Settings > API, copie "Project URL" e "anon public key"
+ * 2. Em Settings > API, copie "Project URL" e a chave "publishable" (ou "anon public")
  * 3. Substitua os valores abaixo
  * 4. Execute o arquivo supabase/schema.sql no SQL Editor do Supabase
  *
- * A chave "anon" é segura para expor no front-end
+ * A chave "publishable" (ou "anon") é segura para expor no front-end
  * (protegida por Row Level Security no Supabase)
  */
 
