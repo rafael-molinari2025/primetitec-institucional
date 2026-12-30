@@ -26,8 +26,9 @@ Git commands in this environment may fail with `detected dubious ownership in re
 
 - `index.html` — the main landing page (hero, services, plans, business systems, portfolio, reviews, about, FAQ, quick-quote form, contact form, footer).
 - `politica-de-privacidade.html` — LGPD privacy policy page. Shares the same navbar/footer/cookie-banner/lang-switcher markup pattern as `index.html`; keep them in sync when editing shared components (navbar links, footer, lang switcher).
+- `painel/index.html` — internal, login-protected contacts panel (`/painel`), pt-BR only and outside the i18n, analytics and page-view code. Uses `js/painel.js`, `css/painel.css` and a self-hosted Supabase build in `js/vendor/`. Access is enforced by RLS in `supabase/painel.sql`, never by the page: sign-up is open on the Supabase API, so never grant anything to plain `authenticated`. Its CSP is in `vercel.json` (no inline scripts or styles; update `connect-src` if the Supabase project changes).
 
-Both pages set `<body data-page="index">` / `<body data-page="privacy">` — `js/i18n.js` uses this attribute to pick the right `<title>`/meta-description translation per page.
+The two public pages set `<body data-page="index">` / `<body data-page="privacy">` — `js/i18n.js` uses this attribute to pick the right `<title>`/meta-description translation per page.
 
 ## JS architecture (`js/`)
 
@@ -58,7 +59,7 @@ Single stylesheet, no preprocessor. Design tokens (colors, fonts, radii, easing)
 
 ## Backend (Supabase)
 
-`supabase/schema.sql` is the source of truth for the database — idempotent, safe to re-run in the Supabase SQL editor. Tables: `leads`, `newsletter`, `page_views`, all with RLS enabled (`anon` role can only `INSERT`; `authenticated` has full access). Includes convenience views `v_leads_novos`, `v_visitas_por_dia`, `v_newsletter_ativos`, created with `security_invoker = true` and no `anon` access; keep both on any new view, otherwise it bypasses RLS and exposes leads to visitors. When changing form fields in the HTML/JS, keep the columns here in sync.
+`supabase/schema.sql` is the source of truth for the database — idempotent, safe to re-run in the Supabase SQL editor. Tables: `leads`, `newsletter`, `page_views`, all with RLS enabled (`anon` role can only `INSERT`; `authenticated` has no access unless listed in `privado.painel_acesso`, see `supabase/painel.sql`). Includes convenience views `v_leads_novos`, `v_visitas_por_dia`, `v_newsletter_ativos`, created with `security_invoker = true` and no `anon` access; keep both on any new view, otherwise it bypasses RLS and exposes leads to visitors. When changing form fields in the HTML/JS, keep the columns here in sync.
 
 ## Conventions
 

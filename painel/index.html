@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de contatos | PrimeTI</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css?v=20261231b">
+  <link rel="stylesheet" href="/css/painel.css?v=20261230a">
+</head>
+<!-- Página interna, só em pt-BR: sem i18n, sem Analytics e sem registro de visitas. -->
+<body class="painel">
+
+  <header class="painel-topo">
+    <div class="painel-largura">
+      <a href="/" aria-label="PrimeTI, ir para o site">
+        <svg width="168" height="44" viewBox="0 0 168 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon points="22,5 37,13.5 37,30.5 22,39 7,30.5 7,13.5" stroke="#ff7a4d" stroke-width="3" stroke-linejoin="round"/>
+          <text x="22" y="27" text-anchor="middle" font-family="Gabarito, Arial, sans-serif" font-weight="700" font-size="14" fill="#ffffff">TI</text>
+          <text x="47" y="31" font-family="Gabarito, Arial, sans-serif" font-weight="700" font-size="27" fill="#ffffff">PrimeTI</text>
+        </svg>
+      </a>
+      <button type="button" id="sair" class="painel-sair" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="painel-largura">
+    <noscript><p class="form-status error">Ative o JavaScript do navegador para abrir o painel.</p></noscript>
+
+    <div id="telaLogin" class="painel-login" hidden>
+      <h1>Painel de contatos</h1>
+      <form id="formLogin" method="post" novalidate>
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <p id="avisoLogin" class="form-status" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="telaPainel" hidden>
+      <div class="painel-titulo">
+        <h1>Contatos do site</h1>
+        <button type="button" id="atualizar" class="painel-botao">Atualizar</button>
+      </div>
+
+      <div class="painel-filtros">
+        <div class="painel-abas" role="group" aria-label="O que mostrar">
+          <button type="button" data-aba="novos" aria-pressed="true">Não lidos <span id="totalNovos"></span></button>
+          <button type="button" data-aba="todos" aria-pressed="false">Todos</button>
+          <button type="button" data-aba="newsletter" aria-pressed="false">Newsletter</button>
+        </div>
+        <form id="formBusca" class="painel-busca" role="search">
+          <label for="busca" class="sr-only">Buscar</label>
+          <input id="busca" type="search" placeholder="Buscar" autocomplete="off">
+        </form>
+      </div>
+
+      <p id="avisoPainel" class="form-status" role="status"></p>
+      <ul id="lista" class="painel-lista"></ul>
+      <button type="button" id="mais" class="painel-botao" hidden>Mostrar mais antigos</button>
+    </div>
+  </main>
+
+  <script src="/js/vendor/supabase-2.121.0.js"></script>
+  <script src="/js/config.js?v=20261231b"></script>
+  <script src="/js/painel.js?v=20261230a"></script>
+</body>
+</html>
