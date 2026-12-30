@@ -113,3 +113,117 @@ CREATE OR REPLACE VIEW v_newsletter_ativos WITH (security_invoker = true) AS
 -- Sem security_invoker, a visão ignora o RLS das tabelas e qualquer visitante,
 -- com a chave pública do site, conseguiria ler os leads.
 REVOKE ALL ON v_leads_novos, v_visitas_por_dia, v_newsletter_ativos FROM anon;
+
+-- ============================================================
+-- AVISO POR E-MAIL A CADA NOVO LEAD (Resend)
+-- Antes: guarde a chave da Resend em Integrations > Vault, com o nome
+-- resend_api_key. Nunca escreva a chave neste arquivo.
+-- Sem domínio verificado, a Resend só entrega no e-mail dono da conta,
+-- por isso a conta precisa ser criada com comercial@primetitec.com.br.
+-- ============================================================
+
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
+
+CREATE OR REPLACE FUNCTION public.avisar_novo_lead()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  chave    TEXT;
+  digitos  TEXT;
+  origem   TEXT;
+  assunto  TEXT;
+  corpo    TEXT := '';
+  whats    TEXT := '';
+  campo    RECORD;
+  pedido   JSONB;
+BEGIN
+  SELECT decrypted_secret INTO chave
+  FROM vault.decrypted_secrets WHERE name = 'resend_api_key';
+
+  IF chave IS NULL THEN
+    RAISE WARNING 'Aviso de lead não enviado: resend_api_key não está no Vault';
+    RETURN NEW;
+  END IF;
+
+  origem := CASE NEW.origem
+    WHEN 'orcamento_rapido' THEN 'Orçamento Rápido'
+    WHEN 'formulario_site'  THEN 'Formulário de contato'
+    ELSE NEW.origem END;
+
+  -- Os textos vêm de visitantes: escapar antes de colocar no HTML
+  FOR campo IN
+    SELECT rotulo,
+           replace(replace(replace(replace(left(valor, 20000),
+             '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;') AS valor
+    FROM (VALUES
+      (1, 'Nome',        NEW.nome),
+      (2, 'WhatsApp',    NEW.telefone),
+      (3, 'E-mail',      NEW.email),
+      (4, 'Serviço',     NEW.servico),
+      (5, 'Solicitação', NEW.mensagem),
+      (6, 'Origem',      origem),
+      (7, 'Recebido em', to_char(NEW.created_at AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI'))
+    ) AS c(ordem, rotulo, valor)
+    WHERE btrim(coalesce(valor, '')) <> ''
+    ORDER BY ordem
+  LOOP
+    corpo := corpo || '<p style="margin:0 0 14px"><strong>' || campo.rotulo
+      || '</strong><br><span style="white-space:pre-wrap">'
+      || replace(campo.valor, E'\n', '<br>') || '</span></p>';
+  END LOOP;
+
+  -- Link do WhatsApp: número brasileiro com DDD recebe o 55
+  digitos := ltrim(regexp_replace(coalesce(NEW.telefone, ''), '\D', '', 'g'), '0');
+  IF length(digitos) IN (10, 11) AND btrim(NEW.telefone) NOT LIKE '+%' THEN
+    digitos := '55' || digitos;
+  END IF;
+  IF length(digitos) BETWEEN 10 AND 15 THEN
+    whats := '<p style="margin:20px 0"><a href="https://wa.me/' || digitos
+      || '" style="background:#176b45;color:#ffffff;padding:12px 18px;border-radius:6px;'
+      || 'text-decoration:none;font-weight:bold">Responder no WhatsApp</a></p>';
+  END IF;
+
+  assunto := 'Novo contato do site: '
+    || left(btrim(regexp_replace(NEW.nome, '\s+', ' ', 'g')), 80)
+    || coalesce(' - ' || left(nullif(btrim(regexp_replace(NEW.servico, '\s+', ' ', 'g')), ''), 80), '');
+
+  pedido := jsonb_build_object(
+    'from',    'Site PrimeTI <onboarding@resend.dev>',
+    'to',      jsonb_build_array('comercial@primetitec.com.br'),
+    'subject', assunto,
+    'html',    '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937">'
+               || corpo || whats || '</div>'
+  );
+
+  -- Um reply_to inválido faria a Resend recusar o aviso inteiro
+  IF NEW.email ~ '^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$' THEN
+    pedido := pedido || jsonb_build_object('reply_to', NEW.email);
+  END IF;
+
+  PERFORM net.http_post(
+    url                  := 'https://api.resend.com/emails',
+    body                 := pedido,
+    headers              := jsonb_build_object(
+                              'Content-Type',    'application/json',
+                              'Authorization',   'Bearer ' || btrim(chave, E' \t\r\n'),
+                              'Idempotency-Key', 'lead-' || NEW.id),
+    timeout_milliseconds := 10000
+  );
+  RETURN NEW;
+
+EXCEPTION WHEN OTHERS THEN
+  -- Falha no aviso nunca pode impedir o contato de ser salvo
+  RAISE WARNING 'Aviso de lead não enviado: %', SQLERRM;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.avisar_novo_lead() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_avisar_novo_lead ON public.leads;
+CREATE TRIGGER trg_avisar_novo_lead
+  AFTER INSERT ON public.leads
+  FOR EACH ROW EXECUTE FUNCTION public.avisar_novo_lead();
