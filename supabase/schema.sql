@@ -11,7 +11,7 @@
 CREATE TABLE IF NOT EXISTS leads (
   id         UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
   nome       TEXT        NOT NULL,
-  email      TEXT        NOT NULL,
+  email      TEXT,
   telefone   TEXT,
   servico    TEXT,
   mensagem   TEXT,
@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS leads (
   lido       BOOLEAN     DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- O orçamento rápido pede só WhatsApp, então o e-mail é opcional
+-- (necessário para bancos criados antes desta mudança)
+ALTER TABLE leads ALTER COLUMN email DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS newsletter (
   id         UUID        DEFAULT gen_random_uuid() PRIMARY KEY,

@@ -20,6 +20,7 @@
 
   /* ---- inicializa cliente ---- */
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.primetiDb = db; /* reutilizado pelo orçamento rápido (main.js) */
 
   document.addEventListener('DOMContentLoaded', function () {
     trackPageView();
