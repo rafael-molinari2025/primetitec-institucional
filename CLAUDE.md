@@ -37,7 +37,7 @@ Plain scripts, no modules/bundler — load order in the HTML matters:
 1. **`config.js`** — Supabase URL/anon key and EmailJS IDs (placeholders `SUA_*` until configured). The anon key is intentionally public; access is restricted via Supabase Row Level Security, not secrecy.
 2. **`i18n.js`** — the language engine (see below). Must load before `forms.js`/`main.js` since both call `window.i18n.t()`.
 3. **`forms.js`** — Supabase-backed lead form, quick-quote form status is actually handled in `main.js`; `forms.js` owns the main contact form (`#leadForm`), the newsletter form (`#newsletterForm`, with an EmailJS confirmation email), and page-view tracking. If Supabase isn't configured (`config.js` still has placeholder values), it falls back to opening a pre-filled WhatsApp link instead of submitting.
-4. **`main.js`** — everything else: cookie-consent banner (gates loading GA4/Microsoft Clarity — both are placeholder IDs until filled in), navbar scroll/active-link/mobile-toggle behavior, the hero scene (`initHeroScene`: building whose windows go dark as the clock goes from 16h to 20h, also driven by the range input), lights that switch on when a section enters the screen (`initLights`, `.unlit`), FAQ accordion, the quick-quote form (`#quickQuoteForm`) and back-to-top button.
+4. **`main.js`** — everything else: cookie-consent banner (gates loading GA4/Microsoft Clarity — Clarity is a placeholder ID until filled in), navbar scroll/active-link/mobile-toggle behavior, the hero scene (`initHeroScene`: building whose windows go dark as the clock goes from 16h to 20h, also driven by the range input), lights that switch on when a section enters the screen (`initLights`, `.unlit`), FAQ accordion, the quick-quote form (`#quickQuoteForm`) and back-to-top button.
 
 Both `forms.js` and `main.js` define a local `t(key, fallback)` helper that delegates to `window.i18n.t()` for translating dynamically-generated status messages (form success/error text, button loading states).
 
@@ -51,6 +51,7 @@ Supports **pt-BR** (default), **pt-PT**, and **en**, switched via a flag+code dr
 - `META.index` / `META.privacy` hold per-page, per-language `<title>` and meta-description strings, matched via `<body data-page>`.
 - Choice persists in `localStorage` under `primetitec_lang` and dispatches a `primetitec:langchange` CustomEvent on change.
 - `window.i18n.t(key, fallback)` is the public API for JS-generated strings (form status messages, etc.); `window.i18n.getLang()` / `setLang()` are also exposed.
+- pt-PT and en deliberately differ from pt-BR: repair, monthly plans and on-site visits are sold only in Brazil, so those elements carry `data-br-only` (hidden in other languages; `.intl-only` is the reverse) and the hero there is about consulting and systems.
 - **When adding new UI text:** add the `data-i18n*` attribute + key to the HTML (source of truth is pt-BR), then add matching entries to both `T['pt-PT']` and `T['en']` in `i18n.js`. Keys are dot-namespaced by section (e.g. `services.svc1.title`, `pp.s3.thCookie`, `form.opt.consulting`). WhatsApp deep-link pre-filled messages (`wa.me/...?text=...`) are intentionally left untranslated in all languages, since the recipient (the business) reads Portuguese.
 
 ## Styling (`css/styles.css`)
@@ -69,5 +70,5 @@ Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`) with desc
 
 - **Supabase JS** (UMD build via CDN) — leads, newsletter signups, page-view tracking.
 - **EmailJS** (via CDN) — sends the newsletter confirmation email; template source is `emailjs_template.html`.
-- **Google Analytics 4** and **Microsoft Clarity** — only loaded after cookie consent is accepted (`loadAnalytics()` in `main.js`); both use placeholder IDs (`G-XXXXXXXXXX` / `XXXXXXXXXX`) until configured.
+- **Google Analytics 4** and **Microsoft Clarity** — only loaded after cookie consent is accepted (`primetiti_cookies` = `yes`). GA4 lives in an inline `<head>` block duplicated in both public pages (`primetiCarregarGA()`, also called by `loadAnalytics()` in `main.js`); Clarity is in `loadAnalytics()` and uses a placeholder ID (`XXXXXXXXXX`) until configured.
 - Google Fonts (Gabarito, Figtree) and Font Awesome — loaded via CDN `<link>` tags in each page's `<head>`.

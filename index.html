@@ -4,30 +4,43 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Google tag (gtag.js) — Google Analytics 4. Consentimento (LGPD): começa negado
-       e só vira "granted" depois que o visitante clica em "Aceitar todos". -->
+  <!-- Google Analytics 4. LGPD: o gtag.js só é baixado depois do aceite de cookies, aqui
+       mesmo para quem já aceitou ou pelo banner (js/main.js). Bloco igual nas duas páginas. -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     (function () {
-      var ok = false;
-      try { ok = localStorage.getItem('primetiti_cookies') === 'yes'; } catch (e) {}
-      var v = ok ? 'granted' : 'denied';
-      gtag('consent', 'default', {
-        ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v
-      });
-    })();
-  </script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-61905KJ0HR"></script>
-  <script>
-    gtag('js', new Date());
-    gtag('config', 'G-61905KJ0HR');
+      var GA_ID = 'G-61905KJ0HR';
+      var carregado = false;
 
-    // Evento "clique_whatsapp": links wa.me e formulários que abrem o WhatsApp.
-    // No GA4, marque como evento-chave para usar como conversão (e importar no Google Ads depois).
-    window.primetiConversaoWhatsApp = function (origem) {
-      gtag('event', 'clique_whatsapp', { origem: origem || 'link', pagina: location.pathname });
-    };
+      window.primetiCarregarGA = function () {
+        if (carregado) return;
+        carregado = true;
+        gtag('consent', 'default', {
+          ad_storage: 'granted', ad_user_data: 'granted',
+          ad_personalization: 'granted', analytics_storage: 'granted'
+        });
+        gtag('js', new Date());
+        gtag('config', GA_ID);
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+        document.head.appendChild(s);
+      };
+
+      // Evento "clique_whatsapp": links wa.me e formulários que abrem o WhatsApp.
+      // No GA4, marque como evento-chave para usar como conversão (e importar no Google Ads depois).
+      // Sem aceite não registra nada, nem guarda o clique para enviar depois.
+      window.primetiConversaoWhatsApp = function (origem) {
+        if (!carregado) return;
+        gtag('event', 'clique_whatsapp', { origem: origem || 'link', pagina: location.pathname });
+      };
+
+      var aceitou = false;
+      try { aceitou = localStorage.getItem('primetiti_cookies') === 'yes'; } catch (e) {}
+      if (aceitou) window.primetiCarregarGA();
+    })();
+
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a) return;
@@ -129,7 +142,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231b">
+  <link rel="stylesheet" href="css/styles.css?v=20261231c">
 </head>
 <body data-page="index">
 
@@ -678,7 +691,7 @@
           <p data-i18n="qq.subtitle">Preencha em menos de 1 minuto e receba uma proposta personalizada.</p>
           <ul class="qq-benefits">
             <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="qq.b1">Retorno até as 20h do mesmo dia útil</span></li>
-            <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="qq.b2">Sem taxa de visita técnica</span></li>
+            <li data-br-only><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="qq.b2">Sem taxa de visita técnica</span></li>
             <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="qq.b3">Orçamento 100% gratuito</span></li>
           </ul>
         </div>
@@ -946,11 +959,11 @@
   <!-- EmailJS — confirmação de newsletter -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <!-- Config: substitua com suas credenciais do Supabase -->
-  <script src="js/config.js?v=20261231b"></script>
+  <script src="js/config.js?v=20261231c"></script>
   <!-- Idiomas (PT-BR / PT-PT / EN) -->
-  <script src="js/i18n.js?v=20261231b"></script>
+  <script src="js/i18n.js?v=20261231c"></script>
   <!-- Forms + analytics -->
-  <script src="js/forms.js?v=20261231b"></script>
-  <script src="js/main.js?v=20261231b"></script>
+  <script src="js/forms.js?v=20261231c"></script>
+  <script src="js/main.js?v=20261231c"></script>
 </body>
 </html>
