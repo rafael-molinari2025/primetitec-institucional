@@ -11,7 +11,7 @@
 CREATE TABLE IF NOT EXISTS leads (
   id         UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
   nome       TEXT        NOT NULL,
-  email      TEXT        NOT NULL,
+  email      TEXT,
   telefone   TEXT,
   servico    TEXT,
   mensagem   TEXT,
@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS leads (
   lido       BOOLEAN     DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- O orçamento rápido pede só WhatsApp, então o e-mail é opcional
+-- (necessário para bancos criados antes desta mudança)
+ALTER TABLE leads ALTER COLUMN email DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS newsletter (
   id         UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -61,6 +65,9 @@ CREATE POLICY "anon_insert_newsletter"
 CREATE POLICY "anon_insert_page_views"
   ON page_views FOR INSERT TO anon WITH CHECK (true);
 
+-- Projetos novos do Supabase podem não dar esta permissão por padrão
+GRANT INSERT ON leads, newsletter, page_views TO anon;
+
 -- Usuários autenticados (admin): acesso total
 CREATE POLICY "auth_all_leads"
   ON leads FOR ALL TO authenticated USING (true) WITH CHECK (true);
@@ -85,20 +92,24 @@ CREATE INDEX IF NOT EXISTS idx_pv_created       ON page_views(created_at DESC);
 -- VIEWS ÚTEIS
 -- ============================================================
 
-CREATE OR REPLACE VIEW v_leads_novos AS
+CREATE OR REPLACE VIEW v_leads_novos WITH (security_invoker = true) AS
   SELECT id, nome, email, telefone, servico, mensagem, origem, created_at
   FROM   leads
   WHERE  lido = FALSE
   ORDER  BY created_at DESC;
 
-CREATE OR REPLACE VIEW v_visitas_por_dia AS
+CREATE OR REPLACE VIEW v_visitas_por_dia WITH (security_invoker = true) AS
   SELECT DATE(created_at) AS dia,
          COUNT(*)          AS total
   FROM   page_views
   GROUP  BY DATE(created_at)
   ORDER  BY dia DESC;
 
-CREATE OR REPLACE VIEW v_newsletter_ativos AS
+CREATE OR REPLACE VIEW v_newsletter_ativos WITH (security_invoker = true) AS
   SELECT COUNT(*) AS total
   FROM   newsletter
   WHERE  ativo = TRUE;
+
+-- Sem security_invoker, a visão ignora o RLS das tabelas e qualquer visitante,
+-- com a chave pública do site, conseguiria ler os leads.
+REVOKE ALL ON v_leads_novos, v_visitas_por_dia, v_newsletter_ativos FROM anon;

@@ -143,20 +143,24 @@ function loadAnalytics() {
     btn.querySelector('span').textContent = t('js.sending', 'Enviando…');
 
     try {
-      if (typeof supabase !== 'undefined') {
-        await supabase.from('leads').insert({
-          nome, telefone, servico,
-          mensagem: mensagem || 'Orçamento rápido via site',
-          origem: 'orcamento_rapido'
-        });
-      }
+      // sem cliente ou com erro no insert, cai no WhatsApp: nunca confirmar um pedido que não foi salvo
+      if (!window.primetiDb) throw new Error('Supabase indisponível');
+      const { error } = await window.primetiDb.from('leads').insert({
+        nome, telefone, servico,
+        mensagem: mensagem || 'Orçamento rápido via site',
+        origem: 'orcamento_rapido'
+      });
+      if (error) throw error;
       showQQStatus('success', t('js.qqSuccess', '✓ Solicitação recebida! Entraremos em contato em breve.'));
       form.reset();
-    } catch (_) {
+    } catch (err) {
+      console.error('[PrimeTI] Erro ao salvar orçamento:', err);
       // fallback: open WhatsApp
       const txt = encodeURIComponent('Olá! Sou ' + nome + ', tenho interesse em: ' + servico + '. ' + mensagem);
       if (window.primetiConversaoWhatsApp) window.primetiConversaoWhatsApp('orcamento_rapido');
-      window.open('https://wa.me/5531990656645?text=' + txt, '_blank');
+      const url = 'https://wa.me/5531990656645?text=' + txt;
+      // se o navegador bloquear a nova aba, abre na mesma
+      if (!window.open(url, '_blank')) window.location.href = url;
       showQQStatus('success', t('js.qqRedirect', '✓ Redirecionando para o WhatsApp…'));
     } finally {
       btn.disabled = false;

@@ -58,7 +58,7 @@ Single stylesheet, no preprocessor. Design tokens (colors, gradients, fonts, rad
 
 ## Backend (Supabase)
 
-`supabase/schema.sql` is the source of truth for the database — idempotent, safe to re-run in the Supabase SQL editor. Tables: `leads`, `newsletter`, `page_views`, all with RLS enabled (`anon` role can only `INSERT`; `authenticated` has full access). Includes convenience views `v_leads_novos`, `v_visitas_por_dia`, `v_newsletter_ativos`. When changing form fields in the HTML/JS, keep the columns here in sync.
+`supabase/schema.sql` is the source of truth for the database — idempotent, safe to re-run in the Supabase SQL editor. Tables: `leads`, `newsletter`, `page_views`, all with RLS enabled (`anon` role can only `INSERT`; `authenticated` has full access). Includes convenience views `v_leads_novos`, `v_visitas_por_dia`, `v_newsletter_ativos`, created with `security_invoker = true` and no `anon` access; keep both on any new view, otherwise it bypasses RLS and exposes leads to visitors. When changing form fields in the HTML/JS, keep the columns here in sync.
 
 ## Conventions
 
