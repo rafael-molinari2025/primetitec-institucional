@@ -116,12 +116,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     localStorage.setItem('primetiti_cookies', 'yes');
     banner.classList.remove('visible');
     setTimeout(() => banner.classList.add('hidden'), 500);
-    if (typeof window.gtag === 'function') {
-      window.gtag('consent', 'update', {
-        ad_storage: 'granted', ad_user_data: 'granted',
-        ad_personalization: 'granted', analytics_storage: 'granted'
-      });
-    }
     loadAnalytics();
   });
 
@@ -134,19 +128,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function loadAnalytics() {
   // ── Google Analytics 4 ──────────────────────────────────
-  // O GA4 (G-61905KJ0HR) já é carregado no <head> com o modo de consentimento.
-  // Deixe este ID como 'G-XXXXXXXXXX' para não carregar a tag duas vezes.
-  const GA_ID = 'G-XXXXXXXXXX';
-  if (GA_ID !== 'G-XXXXXXXXXX') {
-    const s = document.createElement('script');
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-    s.async = true;
-    document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', GA_ID);
-  }
+  // ID e carregamento ficam no <head> das páginas; chamar de novo não duplica a tag.
+  if (window.primetiCarregarGA) window.primetiCarregarGA();
 
   // ── Microsoft Clarity ───────────────────────────────────
   // Substitua 'XXXXXXXXXX' pelo seu Project ID

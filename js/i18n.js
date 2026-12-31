@@ -21,12 +21,12 @@
         description: 'RM PrimeTI Tecnologia: Manutenção de Computadores e Notebooks com garantia, Consultoria em TI e Desenvolvimento de Sites e Sistemas em BH e região. CNPJ: 62.938.903/0001-75.'
       },
       'pt-PT': {
-        title: 'RM PrimeTI Tecnologia | Reparação de Computadores e Portáteis · Consultoria em TI · Sistemas',
-        description: 'RM PrimeTI Tecnologia: reparação de computadores e portáteis com garantia, consultoria em TI e desenvolvimento de sites e sistemas em Belo Horizonte (BH), Brasil.'
+        title: 'RM PrimeTI Tecnologia | Consultoria em TI · Desenvolvimento de Sites e Sistemas',
+        description: 'RM PrimeTI Tecnologia: consultoria em TI e desenvolvimento de sites e sistemas à medida. Empresa de Belo Horizonte (BH), Brasil.'
       },
       'en': {
-        title: 'RM PrimeTI Tecnologia | Computer & Laptop Repair · IT Consulting · Custom Systems',
-        description: 'RM PrimeTI Tecnologia: computer and laptop repair with warranty, IT consulting, and website/system development in Belo Horizonte (BH), Brazil.'
+        title: 'RM PrimeTI Tecnologia | IT Consulting · Website and Custom System Development',
+        description: 'RM PrimeTI Tecnologia: IT consulting and custom website/system development. Based in Belo Horizonte (BH), Brazil.'
       }
     },
     privacy: {
