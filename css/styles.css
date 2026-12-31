@@ -183,7 +183,7 @@ body:not(.lang-intl) .intl-only{display:none !important}
 .work p{color:var(--on-ink)}
 .work-url{display:inline-block;margin-top:6px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
 .work a:hover .work-url{color:var(--lamp)}
-.work-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px}
+.work-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:56px}
 .work-more li{border-top:1.5px solid rgba(255,255,255,.45);padding-top:16px}
 .work-more h3{font-size:1.2rem}
 .work-more .work-url{font-size:.9375rem}
